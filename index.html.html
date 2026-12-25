@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مغامرة زكا العشار - لعبة تعليمية تفاعلية</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            touch-action: manipulation;
+        }
+        .bounce-anim {
+            animation: bounce 2s infinite;
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        .tree-grow {
+            transition: all 0.5s ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-slate-900 via-teal-950 to-emerald-950 min-h-screen text-slate-100 flex flex-col justify-between select-none">
+
+    <!-- Header Section -->
+    <header class="w-full bg-slate-900/80 backdrop-blur-md border-b border-emerald-500/30 p-4 sticky top-0 z-50 shadow-lg">
+        <div class="max-w-4xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <span class="text-3xl text-amber-400">🌳</span>
+                <div>
+                    <h1 class="font-black text-lg sm:text-xl text-emerald-400">مغامرة زكا العشار - تحدي الفريقين</h1>
+                    <p class="text-xs text-slate-400">درس الاعتماد على النفس - الصف الرابع الابتدائي</p>
+                </div>
+            </div>
+            
+            <div id="statsBar" class="hidden flex items-center gap-4 bg-slate-800/80 px-4 py-2 rounded-2xl border border-emerald-500/20">
+                <div class="flex items-center gap-2">
+                    <span id="currentTeamBadge" class="font-black px-3 py-1 rounded-xl text-sm"></span>
+                </div>
+                <div class="h-4 w-px bg-slate-700"></div>
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-trophy text-amber-400"></i>
+                    <span id="scoreText" class="font-black text-emerald-400">0</span>
+                </div>
+                <div class="h-4 w-px bg-slate-700"></div>
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-bullseye text-teal-400"></i>
+                    <span id="progressText" class="font-bold text-slate-200">1 / 10</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-3xl w-full mx-auto p-4 flex-1 flex flex-col justify-center">
+
+        <!-- SCREEN 1: START SCREEN -->
+        <div id="startScreen" class="bg-slate-800/90 border-2 border-emerald-500/40 rounded-3xl p-6 sm:p-10 text-center shadow-2xl backdrop-blur-sm transform transition duration-300">
+            <!-- Updated Icon from Swords to Jesus & Zakkai Tree Symbol -->
+            <div class="w-28 h-28 bg-gradient-to-tr from-emerald-600 via-amber-500 to-teal-500 rounded-full flex items-center justify-center mx-auto mb-6 text-6xl shadow-xl shadow-emerald-900/50 bounce-anim border-2 border-amber-300/40">
+                🌳🤝
+            </div>
+            <h2 class="text-3xl sm:text-4xl font-black text-amber-400 mb-3">تحدي الفريقين: لقاء زكا بالرب يسوع!</h2>
+            <p class="text-slate-300 text-base sm:text-lg mb-6 leading-relaxed max-w-lg mx-auto">
+                مسابقة تنافسية ممتعة مكونة من <strong class="text-amber-400">20 سؤالاً بالتبادل</strong> بين الفريقين (سؤال للفريق الأول ثم سؤال للفريق الثاني وهكذا). 
+                أجيبوا عن الأسئلة واجمعوا النقاط لتحديد الفريق الفائز!
+            </p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-md mx-auto mb-8">
+                <div class="bg-slate-900/60 p-4 rounded-2xl border border-blue-500/40 text-blue-300 font-bold">
+                    🔵 الفريق الأول (10 أسئلة)
+                </div>
+                <div class="bg-slate-900/60 p-4 rounded-2xl border border-rose-500/40 text-rose-300 font-bold">
+                    🔴 الفريق الثاني (10 أسئلة)
+                </div>
+            </div>
+
+            <button onclick="startGame()" class="w-full sm:w-auto bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-black text-xl py-4 px-10 rounded-2xl shadow-xl hover:shadow-2xl hover:scale-105 active:scale-95 transition duration-200 flex items-center justify-center gap-3 mx-auto">
+                <i class="fa-solid fa-play"></i> ابدأ التحدي والمنافسة
+            </button>
+        </div>
+
+        <!-- SCREEN 2: QUESTION SCREEN -->
+        <div id="quizScreen" class="hidden space-y-6">
+            <!-- Active Team Banner -->
+            <div id="teamTurnBanner" class="p-3.5 rounded-2xl text-center font-black text-lg shadow-lg flex items-center justify-center gap-3 border transition-all duration-300">
+                <!-- Injected Dynamically -->
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="w-full bg-slate-800 h-3 rounded-full overflow-hidden p-0.5 border border-emerald-500/30">
+                <div id="progressBar" class="bg-gradient-to-r from-emerald-500 to-amber-400 h-full rounded-full transition-all duration-300" style="width: 5%;"></div>
+            </div>
+
+            <!-- Question Card -->
+            <div class="bg-slate-800/90 border-2 border-emerald-500/40 rounded-3xl p-6 sm:p-8 shadow-xl relative overflow-hidden">
+                <div class="absolute top-0 right-0 bg-emerald-600 text-xs font-black px-4 py-1.5 rounded-bl-2xl text-slate-900">
+                    السؤال <span id="qNumber">1</span> من 20
+                </div>
+                <h3 id="questionText" class="text-xl sm:text-2xl font-black text-slate-100 mt-2 mb-6 leading-relaxed">
+                    جاري تحميل السؤال...
+                </h3>
+
+                <!-- Options Grid -->
+                <div id="optionsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <!-- Options injected dynamically -->
+                </div>
+            </div>
+
+            <!-- Teacher Name Fixed Below Questions -->
+            <div class="text-center mt-2">
+                <span class="inline-block bg-slate-900/90 border border-amber-500/40 text-amber-400 font-black text-base sm:text-lg px-6 py-2 rounded-2xl shadow-md tracking-wide" dir="ltr">
+                    Miss Sally Samy Nassif
+                </span>
+            </div>
+        </div>
+
+        <!-- SCREEN 3: FEEDBACK MODAL -->
+        <div id="feedbackModal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4 z-50">
+            <div id="modalContent" class="max-w-lg w-full bg-slate-800 border-2 border-emerald-500 rounded-3xl p-6 sm:p-8 text-center shadow-2xl space-y-6 transform transition-all duration-300">
+                <div id="feedbackIcon" class="text-6xl"></div>
+                <h3 id="feedbackTitle" class="text-2xl sm:text-3xl font-black"></h3>
+                <div id="feedbackText" class="text-slate-300 text-lg leading-relaxed bg-slate-900/60 p-4 rounded-2xl border border-slate-700"></div>
+
+                <button id="feedbackBtn" onclick="nextAction()" class="w-full bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-black text-xl py-3.5 px-6 rounded-2xl shadow-lg hover:scale-105 active:scale-95 transition duration-200">
+                    متابعة
+                </button>
+            </div>
+        </div>
+
+        <!-- SCREEN 4: FINAL RESULTS SCREEN -->
+        <div id="resultScreen" class="hidden bg-slate-800/90 border-2 border-amber-500/50 rounded-3xl p-6 sm:p-10 text-center shadow-2xl space-y-6">
+            <div class="w-28 h-28 bg-gradient-to-tr from-amber-500 to-yellow-300 text-slate-950 rounded-full flex items-center justify-center mx-auto text-6xl shadow-xl bounce-anim">
+                🏆
+            </div>
+            
+            <h2 class="text-3xl sm:text-4xl font-black text-amber-400">انتهت المنافسة التبادلية بنجاح!</h2>
+            <div id="winnerAnnounce" class="text-2xl font-black text-emerald-400"></div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-md mx-auto">
+                <div class="bg-slate-900/80 p-5 rounded-2xl border border-blue-500/40">
+                    <p class="text-blue-400 font-bold mb-1">🔵 الفريق الأول</p>
+                    <p class="text-3xl font-black text-slate-100"><span id="team1FinalScore">0</span> / 100</p>
+                </div>
+                <div class="bg-slate-900/80 p-5 rounded-2xl border border-rose-500/40">
+                    <p class="text-rose-400 font-bold mb-1">🔴 الفريق الثاني</p>
+                    <p class="text-3xl font-black text-slate-100"><span id="team2FinalScore">0</span> / 100</p>
+                </div>
+            </div>
+
+            <div class="bg-emerald-950/50 p-4 rounded-2xl border border-emerald-500/30 text-emerald-300 text-sm font-semibold leading-relaxed max-w-lg mx-auto">
+                «طُوبَى لِلْجِيَاعِ وَالْعِطَاشِ إِلَى الْبِرِّ، لأَنَّهُمْ يُشْبَعُونَ» (متى 5: 6)
+            </div>
+
+            <button onclick="startGame()" class="w-full sm:w-auto bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-black text-xl py-4 px-10 rounded-2xl shadow-xl hover:scale-105 active:scale-95 transition duration-200 flex items-center justify-center gap-3 mx-auto">
+                <i class="fa-solid fa-rotate-right"></i> إعادة اللعب (ترتيب عشوائي جديد)
+            </button>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="w-full text-center p-4 text-xs text-slate-400 border-t border-slate-800 bg-slate-900/50">
+        <div>درس التربية الدينية المسيحية - الصف الرابع الابتدائي © جميع الحقوق محفوظة</div>
+    </footer>
+
+    <!-- Game Logic Script -->
+    <script>
+        // 20 Comprehensive & Verified Questions Pool
+        const masterQuestionsPool = [
+            {
+                q: "ما الوظيفة التي كان يعمل بها زَكّا في مدينة أريحا؟",
+                options: ["صياد سمك", "رئيس العشارين", "كاتب بالهيكل", "نجار"],
+                correctAnswerStr: "رئيس العشارين",
+                feedback: "أحسنت! زكا كان يعمل رئيساً للعشارين يجمع الضرائب."
+            },
+            {
+                q: "ما العائق الجسدي الأبرز الذي منع زكا من رؤية الرب يسوع بين الجمع؟",
+                options: ["ضعف البصر", "قصار قامته", "صعوبة المشي", "كبار سنه"],
+                correctAnswerStr: "قصار قامته",
+                feedback: "ممتاز! كان زكا قصير القامة ولم يستطع الرؤية بسبب الازدحام."
+            },
+            {
+                q: "كيف تصرّف زكا بإيجابية والاعتماد على النفس ليتغلب على مشكلته؟",
+                options: ["جلس يبكي وينتظر", "تسلق شجرة جميز", "طلب من الناس أن يبتعدوا", "روّح إلى بيته غاضباً"],
+                correctAnswerStr: "تسلق شجرة جميز",
+                feedback: "رائع جداً! تسلق شجرة جميز ولم يستسلم للصعوبات."
+            },
+            {
+                q: "ما نوع الشجرة التي صعد عليها زكا في مدينة أريحا؟",
+                options: ["شجرة زيتون", "شجرة نخيل", "شجرة جميز", "شجرة تين"],
+                correctAnswerStr: "شجرة جميز",
+                feedback: "إجابة صحيحة! تسلق زكا شجرة الجميز."
+            },
+            {
+                q: "ماذا قال الرب يسوع لزكا عندما وصل إلى الشجرة؟",
+                options: [
+                    "«انزل واذهب إلى بيتك»", 
+                    "«لماذا تصعد فوق الشجرة؟»", 
+                    "«يَا زَكَا، أَسْرِعْ وَانْزِلْ، لِأَنَّهُ يَنْبَغِي أَنْ أَمْكُتَ الْيَوْمَ فِي بَيْتِكَ»", 
+                    "«اعطني بعض المال»"
+                ],
+                correctAnswerStr: "«يَا زَكَا، أَسْرِعْ وَانْزِلْ، لِأَنَّهُ يَنْبَغِي أَنْ أَمْكُتَ الْيَوْمَ فِي بَيْتِكَ»",
+                feedback: "ممتاز! ناداه الرب يسوع باسمه ودعا نفسه لبيته."
+            },
+            {
+                q: "لماذا تذمر الحاضرون عندما دخل الرب يسوع بيت زكا؟",
+                options: ["لأن البيت كان صغيراً", "لأنهم اعتبروا زكا رجلاً خاطئاً", "لأن زكا لم يعزمهم", "لأنهم تأخروا عن السفر"],
+                correctAnswerStr: "لأنهم اعتبروا زكا رجلاً خاطئاً",
+                feedback: "صحيح! تذمروا قائلين «إِنَّهُ دَخَلَ لِيَبِيتَ عِنْدَ رَجُل خَاطِي»."
+            },
+            {
+                q: "ما القرار الشجاع الذي اتخذه زكا لإعلان توبته وتغيير حياته؟",
+                options: [
+                    "ترك العمل والهروب", 
+                    "إعطاء نصف أمواله للمساكين ورد 4 أضعاف لمن وشى به", 
+                    "بناء بيت جديد للفقراء", 
+                    "الاعتذار الشفهي فقط"
+                ],
+                correctAnswerStr: "إعطاء نصف أمواله للمساكين ورد 4 أضعاف لمن وشى به",
+                feedback: "بطل! قرر إعطاء نصف أمواله للمساكين ورد 4 أضعاف للمظلومين."
+            },
+            {
+                q: "ما هي الآية الذهبية الخاصة بدرس زكا العشار؟",
+                options: [
+                    "«الله محبة»", 
+                    "«طُوبَى لِلْجِيَاعِ وَالْعِطَاشِ إِلَى الْبِرِّ، لأَنَّهُمْ يُشْبَعُونَ»", 
+                    "«اسألوا تعطوا»", 
+                    "«نور العالم»"
+                ],
+                correctAnswerStr: "«طُوبَى لِلْجِيَاعِ وَالْعِطَاشِ إِلَى الْبِرِّ، لأَنَّهُمْ يُشْبَعُونَ»",
+                feedback: "ممتاز جداً! من إنجيل متى 5: 6."
+            },
+            {
+                q: "ما الشعور الذي غمر زكا بعد نزوله من الشجرة واستقبال الرب يسوع؟",
+                options: ["القلق والخوف", "الفرح والسعادة الحقيقية", "الندم والحزن", "الخجل والاستحياء"],
+                correctAnswerStr: "الفرح والسعادة الحقيقية",
+                feedback: "إجابة دقيقة! نزل بسرعة وبدأ قلبه ينبض بالفرح."
+            },
+            {
+                q: "ما الدرس الأساسي الذي نتعلمه من قصة زكا العشار؟",
+                options: [
+                    "الاتكال على الآخرين", 
+                    "الاستسلام عند وجود مشاكل", 
+                    "الاعتماد على النفس والتغيير بشجاعة والتوبة", 
+                    "تجنب مقابلة الناس"
+                ],
+                correctAnswerStr: "الاعتماد على النفس والتغيير بشجاعة والتوبة",
+                feedback: "أحسنت! المحاولة والتفكير الإيجابي والتوبة والاعتماد على النفس."
+            },
+            {
+                q: "في أي مدينة حدثت قصة لقاء زكا بالرب يسوع؟",
+                options: ["أورشليم", "أريحا", "الناصرة", "بيت لحم"],
+                correctAnswerStr: "أريحا",
+                feedback: "إجابة صحيحة! دخل الرب يسوع مدينة أريحا."
+            },
+            {
+                q: "لماذا لم يطلب زكا المساعدة من الناس المحيطين به ليرى يسوع؟",
+                options: [
+                    "لأنه لم يكن يريد رؤيته", 
+                    "لأن الناس كانوا يكرهونه ويرفضون إفساد المكان له", 
+                    "لأن الناس كانوا يجهلون وجوده", 
+                    "لأنه اعتمد على والده"
+                ],
+                correctAnswerStr: "لأن الناس كانوا يكرهونه ويرفضون إفساد المكان له",
+                feedback: "رائع! لم يحب الناس زكا لأنه يجمع ضرائب أكثر من اللازم، فاعتمد على نفسه."
+            },
+            {
+                q: "ماذا كان موقف الناس عندما رأوا زكا يتسلق الشجرة؟",
+                options: ["ساعدوه وشجعوه", "ضحكوا عليه وسخروا من مظهره", "صعدوا معه", "صمتوا جميعاً"],
+                correctAnswerStr: "ضحكوا عليه وسخروا من مظهره",
+                feedback: "بطل! سخر الناس منه لكنه لم يهتم بما يظنونه واستمر بإصرار."
+            },
+            {
+                q: "ما الذي أعلنه الرب يسوع لبيت زكا بعد إعلان توبته؟",
+                options: [
+                    "«اليوم ينتهي عملك»", 
+                    "«الْيَوْمَ حَصَلَ خَلَاصٌ لِهَذَا الْبَيْتِ»", 
+                    "«ستصبح رئيساً للهيكل»", 
+                    "«سافر إلى بلد آخر»"
+                ],
+                correctAnswerStr: "«الْيَوْمَ حَصَلَ خَلَاصٌ لِهَذَا الْبَيْتِ»",
+                feedback: "ممتاز! (لوقا 19: 9)."
+            },
+            {
+                q: "كم ضعفاً قرر زكا أن يرد لمن وشى به أو ظلمه؟",
+                options: ["ضعفاً واحداً", "ضعفين", "ثلاثة أضعاف", "أربعة أضعاف"],
+                correctAnswerStr: "أربعة أضعاف",
+                feedback: "صحيح! «وَإِنْ كُنْتُ قَدْ وَشَيْتُ بِأَحَدٍ أَرُدُّ أَرْبَعَةَ أَضْعَافٍ»."
+            },
+            {
+                q: "ما الذي دفعه لاتخاذ قرار التوبة وإرجاع الأموال؟",
+                options: [
+                    "أن الرب يسوع أجبره على ذلك", 
+                    "خوفه من حكام السلطة الرومانية", 
+                    "محبته وقبوله وتأثره بدخول يسوع بيته", 
+                    "نصيحة جيرانه"
+                ],
+                correctAnswerStr: "محبته وقبوله وتأثره بدخول يسوع بيته",
+                feedback: "إجابة ممتازة! تغير زكا بنفسه وبشجاعة بمجرد قبول الرب يسوع له."
+            },
+            {
+                q: "ما الشعار السلوكي الذي يعبر عن موقف زكا في الشجرة؟",
+                options: [
+                    "«الانتظار حتى تتعدل الظروف»", 
+                    "«التغيير يبدأ بشجاعة ولا للاستسلام»", 
+                    "«الاعتماد الكلي على مساعدة الآخرين»", 
+                    "«الانسحاب عند التحديات»"
+                ],
+                correctAnswerStr: "«التغيير يبدأ بشجاعة ولا للاستسلام»",
+                feedback: "أحسنت! لم ينتظر مساعدة الظروف بل ابتكر حلاً وسريعا."
+            },
+            {
+                q: "كم نسبة الأموال التي قرر زكا التبرع بها للمساكين؟",
+                options: ["كل أمواله", "نصف أمواله (50%)", "ربع أمواله", "عُشر أمواله"],
+                correctAnswerStr: "نصف أمواله (50%)",
+                feedback: "صحيح! «ها أنا يَا رَبُّ أُعْطِي نِصْفَ أَمْوَالِي لِلْمَسَاكِينِ»."
+            },
+            {
+                q: "ما الهدف الأساسي لمجيء ابن الإنسان (الرب يسوع) كما ذكر في الإنجيل؟",
+                options: [
+                    "«لكي يجمع الضرائب»", 
+                    "«لِكَيْ يَطْلُبَ وَيُخَلِّصَ مَا قَدْ هَلَكَ»", 
+                    "«لكي يستريح فقط»", 
+                    "«لكي يعاقب الخاطئين»"
+                ],
+                correctAnswerStr: "«لِكَيْ يَطْلُبَ وَيُخَلِّصَ مَا قَدْ هَلَكَ»",
+                feedback: "ممتاز! (لوقا 19: 10)."
+            },
+            {
+                q: "ما الشعور الذي كان لدى زكا قبل تسلق الشجرة؟",
+                options: ["الفرح والراحة", "الخجل أو القلق مع الاشتياق للرؤية", "غضب شديد", "اللامبالاة"],
+                correctAnswerStr: "الخجل أو القلق مع الاشتياق للرؤية",
+                feedback: "بطل! كان قلقاً ومتردداً بسبب قامته والجمهور لكنه تشجع وتغلب على ذلك."
+            }
+        ];
+
+        let activeQuestionsPool = [];
+        let currentQIndex = 0; // 0 to 19
+        let team1Score = 0;
+        let team2Score = 0;
+
+        // Shuffle Array Utility
+        function shuffleArray(arr) {
+            let array = [...arr];
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // Shuffle options for each question
+        function prepareQuestionWithOptions(questionObj) {
+            const shuffledOpts = shuffleArray(questionObj.options);
+            const correctIndex = shuffledOpts.indexOf(questionObj.correctAnswerStr);
+            return {
+                q: questionObj.q,
+                options: shuffledOpts,
+                correct: correctIndex,
+                feedback: questionObj.feedback
+            };
+        }
+
+        function startGame() {
+            // Shuffle and prepare 20 questions
+            const shuffledPool = shuffleArray(masterQuestionsPool);
+            activeQuestionsPool = shuffledPool.map(q => prepareQuestionWithOptions(q));
+
+            currentQIndex = 0;
+            team1Score = 0;
+            team2Score = 0;
+
+            document.getElementById('startScreen').classList.add('hidden');
+            document.getElementById('resultScreen').classList.add('hidden');
+            document.getElementById('quizScreen').classList.remove('hidden');
+            document.getElementById('statsBar').classList.remove('hidden');
+
+            loadQuestion();
+        }
+
+        function getCurrentTeam() {
+            // Alternating pattern: Even index (0, 2, 4...) = Team 1, Odd index (1, 3, 5...) = Team 2
+            return (currentQIndex % 2 === 0) ? 1 : 2;
+        }
+
+        function updateStats() {
+            const currentTeam = getCurrentTeam();
+            const banner = document.getElementById('teamTurnBanner');
+            const badge = document.getElementById('currentTeamBadge');
+
+            if (currentTeam === 1) {
+                banner.className = "p-3.5 rounded-2xl text-center font-black text-lg shadow-lg flex items-center justify-center gap-3 border bg-blue-900/80 border-blue-500/50 text-blue-200";
+                banner.innerHTML = `<span>🔵</span> <span>الدور الآن على: <strong>الفريق الأول</strong> (السؤال رقم ${Math.floor(currentQIndex / 2) + 1} للفريق)</span>`;
+                
+                badge.innerText = "🔵 الفريق الأول";
+                badge.className = "font-black px-3 py-1 rounded-xl text-sm bg-blue-900/80 text-blue-300 border border-blue-500/30";
+                document.getElementById('scoreText').innerText = team1Score;
+            } else {
+                banner.className = "p-3.5 rounded-2xl text-center font-black text-lg shadow-lg flex items-center justify-center gap-3 border bg-rose-900/80 border-rose-500/50 text-rose-200";
+                banner.innerHTML = `<span>🔴</span> <span>الدور الآن على: <strong>الفريق الثاني</strong> (السؤال رقم ${Math.floor(currentQIndex / 2) + 1} للفريق)</span>`;
+                
+                badge.innerText = "🔴 الفريق الثاني";
+                badge.className = "font-black px-3 py-1 rounded-xl text-sm bg-rose-900/80 text-rose-300 border border-rose-500/30";
+                document.getElementById('scoreText').innerText = team2Score;
+            }
+            
+            document.getElementById('progressText').innerText = `${currentQIndex + 1} / 20`;
+            document.getElementById('progressBar').style.width = `${((currentQIndex + 1) / 20) * 100}%`;
+        }
+
+        function loadQuestion() {
+            const data = activeQuestionsPool[currentQIndex];
+
+            document.getElementById('qNumber').innerText = currentQIndex + 1;
+            document.getElementById('questionText').innerText = data.q;
+
+            const container = document.getElementById('optionsContainer');
+            container.innerHTML = '';
+
+            data.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full bg-slate-700/80 hover:bg-emerald-600/30 text-slate-100 font-bold text-lg p-4 rounded-2xl border border-slate-600 hover:border-emerald-500 transition-all duration-200 text-right flex items-center gap-3";
+                btn.innerHTML = `
+                    <span class="w-8 h-8 rounded-xl bg-slate-800 border border-slate-600 flex items-center justify-center text-amber-400 font-black text-sm">${idx + 1}</span>
+                    <span>${opt}</span>
+                `;
+                btn.onclick = () => checkAnswer(idx);
+                container.appendChild(btn);
+            });
+
+            updateStats();
+        }
+
+        function checkAnswer(selectedIdx) {
+            const data = activeQuestionsPool[currentQIndex];
+            const currentTeam = getCurrentTeam();
+
+            const modal = document.getElementById('feedbackModal');
+            const icon = document.getElementById('feedbackIcon');
+            const title = document.getElementById('feedbackTitle');
+            const text = document.getElementById('feedbackText');
+            const btn = document.getElementById('feedbackBtn');
+
+            if (selectedIdx === data.correct) {
+                if (currentTeam === 1) team1Score += 10;
+                else team2Score += 10;
+
+                icon.innerHTML = '🎉';
+                title.innerText = `إجابة صحيحة! (${currentTeam === 1 ? '🔵 الفريق الأول' : '🔴 الفريق الثاني'})`;
+                title.className = 'text-2xl sm:text-3xl font-black text-emerald-400';
+                text.innerText = data.feedback;
+            } else {
+                icon.innerHTML = '💡';
+                title.innerText = `إجابة خاطئة! (${currentTeam === 1 ? '🔵 الفريق الأول' : '🔴 الفريق الثاني'})`;
+                title.className = 'text-2xl sm:text-3xl font-black text-amber-400';
+                
+                const correctAnswerText = data.options[data.correct];
+                text.innerHTML = `
+                    <div class="mb-2 text-rose-400 font-bold">إجابتكم لم تكن صحيحة.</div>
+                    <div class="mb-3 text-emerald-400 font-bold text-xl bg-emerald-950/60 p-2.5 rounded-xl border border-emerald-500/40">
+                        ✨ الإجابة الصحيحة هي: "${correctAnswerText}"
+                    </div>
+                    <div class="text-slate-300 text-sm sm:text-base">${data.feedback}</div>
+                `;
+            }
+
+            const nextTeam = (currentTeam === 1) ? '🔴 الفريق الثاني' : '🔵 الفريق الأول';
+            btn.innerText = (currentQIndex === 19) ? 'مشاهدة النتيجة النهائية 🏆' : `الانتقال لسؤال (${nextTeam}) ➡️`;
+            btn.className = 'w-full bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-black text-xl py-3.5 px-6 rounded-2xl shadow-lg transition duration-200';
+
+            modal.classList.remove('hidden');
+        }
+
+        function nextAction() {
+            document.getElementById('feedbackModal').classList.add('hidden');
+
+            currentQIndex++;
+            if (currentQIndex < 20) {
+                loadQuestion();
+            } else {
+                showFinalResult();
+            }
+        }
+
+        function showFinalResult() {
+            document.getElementById('quizScreen').classList.add('hidden');
+            document.getElementById('statsBar').classList.add('hidden');
+            document.getElementById('resultScreen').classList.remove('hidden');
+
+            document.getElementById('team1FinalScore').innerText = team1Score;
+            document.getElementById('team2FinalScore').innerText = team2Score;
+
+            const winEl = document.getElementById('winnerAnnounce');
+            if (team1Score > team2Score) {
+                winEl.innerHTML = `🎉 الفائز في المسابقة التبادلية هو <span class="text-blue-400">🔵 الفريق الأول</span>! أحسنتم!`;
+            } else if (team2Score > team1Score) {
+                winEl.innerHTML = `🎉 الفائز في المسابقة التبادلية هو <span class="text-rose-400">🔴 الفريق الثاني</span>! أحسنتم!`;
+            } else {
+                winEl.innerHTML = `🤝 تعادل ممتاز بين الفريقين! كلاكما أظهر معرفة وإصراراً رائعيْن!`;
+            }
+        }
+    </script>
+</body>
+</html>
